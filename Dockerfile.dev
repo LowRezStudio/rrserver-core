@@ -1,0 +1,18 @@
+# Go 1.22.3
+FROM golang:1.12.3-alpine
+
+# Working directory
+WORKDIR /rrserver
+
+# Install dependencies
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copy the source
+COPY . .
+
+# Run
+CMD ["make", "run"]
+
+# Expose port
+EXPOSE 9000
