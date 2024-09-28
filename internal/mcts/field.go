@@ -80,8 +80,8 @@ var (
 )
 
 var customFields = []Field{
-	{Type: Custom, Name: "KEY", Index: 3731},
-	{Type: Custom, Name: "IV", Index: 3732},
+	{Type: Custom, Name: "KEY", Index: 3730},
+	{Type: Custom, Name: "IV", Index: 3731},
 }
 
 func (t FieldType) String() string {

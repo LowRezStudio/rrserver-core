@@ -48,7 +48,7 @@ func handleHello(p *mcts.Packet, c *Client) error {
 			},
 			"GAME_VERSION_RAW": {
 				Type:  mcts.Long,
-				Value: 360540948091897600, // TODO: Figure out what this is (in the LANG file?), is it even useful ? prob not
+				Value: 133270798336, // TODO: Figure out what this is (in the LANG file?), is it even useful ? prob not
 			},
 		},
 	}
@@ -94,12 +94,12 @@ func handlePing(p *mcts.Packet, c *Client) error {
 }
 
 func handlePlayerLogin(p *mcts.Packet, c *Client) error {
-	str, err := p.Entries["DATA_SET_AUTH"].DataSet.Rows[0].Entries["PORTAL_IDENTITY"].ReadString()
-	if err != nil {
-		return err
-	}
-	fmt.Println("Received a login request for:", str)
-	c.playerName = str
+	// str, err := p.Entries["PORTAL_IDENTITY"].ReadString()
+	// if err != nil {
+	// 	return err
+	// }
+	// fmt.Println("Received a login request for:", str)
+	// c.playerName = str
 
 	packet := &mcts.Packet{
 		Encrypted:    0x1,
@@ -108,6 +108,68 @@ func handlePlayerLogin(p *mcts.Packet, c *Client) error {
 			"SUCCESS": {
 				Type:  mcts.Byte,
 				Value: 1,
+			},
+			"COIN": {
+				Type:  mcts.Int,
+				Value: 69420,
+			},
+			"CREDIT_VALUE": {
+				Type:  mcts.Int,
+				Value: 69420,
+			},
+			"DATA_SET_CURRENCY": {
+				Type: mcts.DataSet,
+				DataSet: mcts.RowSet{
+					Rows: []mcts.Row{
+						{
+							Entries: map[string]*mcts.Entry{
+								"CURRENCY_TYPE_VALUE_ID": {
+									Type:  mcts.Int,
+									Value: 17193,
+								},
+								"CURRENCY_LEVEL": {
+									Type:  mcts.Int,
+									Value: 0,
+								},
+								"CURRENCY_VALUE": {
+									Type:  mcts.Int,
+									Value: 69420,
+								},
+							},
+						},
+					},
+				},
+			},
+			"DATA_SET_JSON": {
+				Type: mcts.DataSet,
+				DataSet: mcts.RowSet{
+					Rows: []mcts.Row{
+						{
+							Entries: map[string]*mcts.Entry{
+								"NAME": {
+									Type:  mcts.String,
+									Value: "landingpanel",
+								},
+							},
+						},
+						{
+							Entries: map[string]*mcts.Entry{
+								"NAME": {
+									Type:  mcts.String,
+									Value: "patchnotes",
+								},
+							},
+						},
+					},
+				},
+			},
+			"GAME_BITS": {
+				Type:  mcts.Long,
+				Value: 51560915980,
+			},
+			"JSON_CONFIG_URL": {
+				Type:  mcts.String,
+				Value: "",
 			},
 		},
 	}
@@ -124,11 +186,58 @@ func handlePlayerLogin(p *mcts.Packet, c *Client) error {
 	}
 
 	// TODO: figure out system messages?
-	if err := chatMessageId(c, 0, 1000042183); err != nil {
+	if err := chatMessageId(c, 1, 1000042183); err != nil {
 		return err
 	}
-
-	if err := chatMessage(c, 0, "Joined the server"); err != nil {
+	if err := chatMessageId(c, 2, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 3, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 4, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 5, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 6, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 7, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 8, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 9, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 10, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 11, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 12, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 13, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 14, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 16, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 17, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 18, 1000042183); err != nil {
+		return err
+	}
+	if err := chatMessageId(c, 19, 1000042183); err != nil {
 		return err
 	}
 
@@ -227,6 +336,10 @@ func chatMessage(c *Client, channel int, message string) error {
 				"CHAT_CH_TYPE": {
 					Type:  mcts.Int,
 					Value: channel,
+				},
+				"LANG_ID": {
+					Type:  mcts.Int,
+					Value: 1,
 				},
 				"MESSAGE": {
 					Type:  mcts.String,

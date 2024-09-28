@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"crypto/cipher"
 	"encoding/binary"
+	"encoding/hex"
 	"log"
 	"net"
 	"sync"
@@ -19,13 +20,15 @@ type Server struct {
 	listener net.Listener
 	clients  []*Client
 	// mongoClient *mongo.Client
-	mu sync.Mutex
+	mu        sync.Mutex
+	packetAck uint32
 }
 
 func NewServer(address string) *Server {
 	return &Server{
-		address: address,
-		clients: make([]*Client, 0),
+		address:   address,
+		clients:   make([]*Client, 0),
+		packetAck: 1,
 		// mongoClient: c,
 	}
 }
@@ -88,6 +91,7 @@ func (c *Client) handleConnection() {
 	}()
 
 	reader := bufio.NewReaderSize(c.conn, 0x802)
+	weirdPacket := false
 	for {
 		packet := &mcts.Packet{}
 		header := make([]byte, 4)
@@ -100,9 +104,19 @@ func (c *Client) handleConnection() {
 		packetType := binary.BigEndian.Uint16(header[2:4])
 
 		switch packetType {
-		case 0x0000, 0x0001, 0x0801:
+		case 0x0000, 0x0001:
 			// ok
-		// TODO: send ack for 0x0801
+		case 0x0801:
+			// ok but send ack
+			ack := make([]byte, 8)
+			binary.LittleEndian.PutUint32(ack, GServer.packetAck)
+			log.Printf("Sending ack: %s\n", hex.EncodeToString(ack))
+			_, err = c.conn.Write(ack)
+			if err != nil {
+				log.Printf("Error sending ack: %v\n", err)
+				return
+			}
+			GServer.packetAck++
 		default:
 			// Unknown packet, ignore
 			continue
@@ -160,6 +174,16 @@ func (c *Client) handleConnection() {
 		packet.Data = data
 
 		c.packets <- packet // enqueue packet
+
+		if !weirdPacket {
+			weirdPacket = true
+			skipBuffer := make([]byte, 346)
+			if _, err = reader.Read(skipBuffer); err != nil {
+				log.Printf("Error skipping 346 bytes: %v\n", err)
+				return
+			}
+			log.Printf("Skipped 346 bytes after the first packet\n")
+		}
 	}
 }
 
